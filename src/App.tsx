@@ -6,6 +6,8 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Disclaimer from "./pages/Disclaimer";
 import Home from "./pages/Home";
+import Kindness from "./pages/Kindness";
+import KindnessModeration from "./pages/KindnessModeration";
 import Links from "./pages/Links";
 import NotFound from "./pages/NotFound";
 import Privacy from "./pages/Privacy";
@@ -14,6 +16,8 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/kindness" component={Kindness} />
+      <Route path="/kindness/moderate" component={KindnessModeration} />
       <Route path="/privacy" component={Privacy} />
       <Route path="/disclaimer" component={Disclaimer} />
       <Route path="/links" component={Links} />

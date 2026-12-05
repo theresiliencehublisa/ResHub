@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertKindnessMessage, InsertUser, kindnessMessages, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +89,36 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+export async function listApprovedKindnessMessages(limit = 24) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(kindnessMessages)
+    .where(eq(kindnessMessages.status, "approved"))
+    .orderBy(desc(kindnessMessages.approvedAt), desc(kindnessMessages.createdAt))
+    .limit(limit);
+}
+
+export async function listPendingKindnessMessages() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(kindnessMessages)
+    .where(eq(kindnessMessages.status, "pending"))
+    .orderBy(kindnessMessages.createdAt)
+    .limit(100);
+}
+
+export async function createKindnessMessage(message: InsertKindnessMessage) {
+  const db = await getDb();
+  if (!db) throw new Error("Database unavailable");
+  const result = await db.insert(kindnessMessages).values({ ...message, status: "pending" });
+  return result[0]?.insertId;
+}
+
+export async function setKindnessMessageStatus(id: number, status: "approved" | "rejected") {
+  const db = await getDb();
+  if (!db) throw new Error("Database unavailable");
+  await db.update(kindnessMessages).set({
+    status,
+    approvedAt: status === "approved" ? new Date() : null,
+  }).where(eq(kindnessMessages.id, id));
+}

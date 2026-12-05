@@ -118,6 +118,7 @@ export default function Home() {
         <nav className="new-nav" aria-label="Primary navigation">
           <button onClick={() => navigate("app")}>AI app</button>
           <button onClick={() => navigate("program")}>Real program</button>
+          <a href="/kindness" className="new-nav-kindness">Kindness Wall</a>
           <button onClick={() => navigate("support")}>Get in touch</button>
         </nav>
         <button
@@ -134,6 +135,7 @@ export default function Home() {
         <nav className="new-mobile-nav" aria-label="Mobile navigation">
           <button onClick={() => navigate("app")}>AI app</button>
           <button onClick={() => navigate("program")}>Real 8-week program</button>
+          <a href="/kindness" className="new-mobile-kindness">Kindness Wall <ArrowUpRight size={16} /></a>
           <button onClick={() => navigate("pathways")}>Ways we can help</button>
           <button onClick={() => navigate("resources")}>Resources</button>
           <button onClick={() => navigate("support")}>Contact the Hub</button>
@@ -191,6 +193,17 @@ export default function Home() {
             The Resilience Hub starts with where you are now. The self-guided AI app is
             separate from the eight-week personal program with Juan Carroso.
           </p>
+        </section>
+
+        <section className="new-kindness-feature" aria-labelledby="kindness-feature-title">
+          <div className="new-kindness-feature-mark"><HeartHandshake size={34} /></div>
+          <div className="new-kindness-feature-copy">
+            <span className="new-kicker">A little good, passed on</span>
+            <h2 id="kindness-feature-title">Kind words can make the next step feel possible.</h2>
+            <p>Read something that might help today, or leave a short message for someone you will never meet. Every submission is reviewed before it appears publicly.</p>
+            <a className="new-button new-button-light" href="/kindness">Visit the Kindness Wall <ArrowUpRight size={17} /></a>
+          </div>
+          <div className="new-kindness-feature-note"><span>“</span><blockquote>You are allowed to take this one small step at a time.</blockquote><small>Shared with care</small></div>
         </section>
 
         <section className="new-testimonial" aria-labelledby="testimonial-title">

@@ -25,4 +25,16 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+export const kindnessMessages = mysqlTable("kindnessMessages", {
+  id: int("id").autoincrement().primaryKey(),
+  message: text("message").notNull(),
+  displayName: varchar("displayName", { length: 40 }),
+  location: varchar("location", { length: 60 }),
+  status: mysqlEnum("status", ["pending", "approved", "rejected"]).default("pending").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  approvedAt: timestamp("approvedAt"),
+  reactionCount: int("reactionCount").default(0).notNull(),
+});
+
+export type KindnessMessage = typeof kindnessMessages.$inferSelect;
+export type InsertKindnessMessage = typeof kindnessMessages.$inferInsert;

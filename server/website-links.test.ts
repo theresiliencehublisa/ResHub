@@ -23,6 +23,8 @@ const vercelHomeSource = readFileSync(
   resolve(import.meta.dirname, "../src/pages/Home.tsx"),
   "utf8",
 );
+const vercelAppSource = readFileSync(resolve(import.meta.dirname, "../src/App.tsx"), "utf8");
+const kindnessSource = readFileSync(resolve(import.meta.dirname, "../src/pages/Kindness.tsx"), "utf8");
 const videoTranscriptSource = readFileSync(
   resolve(import.meta.dirname, "../src/data/videoTranscripts.ts"),
   "utf8",
@@ -188,6 +190,14 @@ describe("Resilience Hub homepage links", () => {
   it("keeps the prominent crisis contact strip", () => {
     expect(homeSource).toContain("Suicide Call Back Service 1300 659 467");
     expect(homeSource).toContain('aria-label="Immediate crisis contacts"');
+  });
+
+  it("keeps the prominent Kindness Wall feature and dedicated route", () => {
+    expect(vercelHomeSource).toContain("new-kindness-feature");
+    expect(vercelHomeSource).toContain('href="/kindness"');
+    expect(vercelHomeSource).toContain("Kindness Wall");
+    expect(vercelAppSource).toContain('path="/kindness"');
+    expect(kindnessSource).toContain("Every message is reviewed by the Hub team");
   });
 
   it("shows the supplied pricing scale and organisation workshop offer", () => {
