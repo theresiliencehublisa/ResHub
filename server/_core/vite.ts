@@ -7,8 +7,8 @@ import { pathToFileURL } from "url";
 import { createServer as createViteServer } from "vite";
 import superjson from "superjson";
 import viteConfig from "../../vite.config";
-import { buildSsrPrefetch } from "./ssrCaller";
-import { PAGE_META, SITE_NAME, SITE_ORIGIN, SITE_SHARE_IMAGE, SITE_SHARE_IMAGE_ALT } from "../../client/src/siteMetadata";
+import { buildSsrPrefetch } from "./ssrCaller.ts";
+import { PAGE_META, SITE_NAME, SITE_ORIGIN, SITE_SHARE_IMAGE, SITE_SHARE_IMAGE_ALT } from "../../client/src/siteMetadata.ts";
 
 type HeadMeta = {
   title: string;

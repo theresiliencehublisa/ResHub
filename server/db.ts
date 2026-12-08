@@ -1,7 +1,7 @@
 import { desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertKindnessMessage, InsertUser, kindnessMessages, users } from "../drizzle/schema";
-import { ENV } from './_core/env';
+import { InsertKindnessMessage, InsertUser, kindnessMessages, users } from "../drizzle/schema.ts";
+import { ENV } from './_core/env.ts';
 
 let _db: ReturnType<typeof drizzle> | null = null;
 

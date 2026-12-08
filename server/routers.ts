@@ -1,8 +1,8 @@
-import { COOKIE_NAME } from "../shared/const";
-import { getSessionCookieOptions } from "./_core/cookies";
-import { systemRouter } from "./_core/systemRouter";
-import { adminProcedure, publicProcedure, router } from "./_core/trpc";
-import { createKindnessMessage, listApprovedKindnessMessages, listPendingKindnessMessages, setKindnessMessageStatus } from "./db";
+import { COOKIE_NAME } from "../shared/const.ts";
+import { getSessionCookieOptions } from "./_core/cookies.ts";
+import { systemRouter } from "./_core/systemRouter.ts";
+import { adminProcedure, publicProcedure, router } from "./_core/trpc.ts";
+import { createKindnessMessage, listApprovedKindnessMessages, listPendingKindnessMessages, setKindnessMessageStatus } from "./db.ts";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
