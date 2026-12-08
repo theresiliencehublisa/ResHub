@@ -651,7 +651,7 @@ async function createContext(opts) {
 var trpcHandler = createHTTPHandler({
   router: appRouter,
   createContext,
-  basePath: "/api/trpc"
+  basePath: "/api/trpc/"
 });
 function handler(req, res) {
   const url = typeof req.url === "string" ? req.url : "/";
