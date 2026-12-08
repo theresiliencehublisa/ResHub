@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Heart, ShieldCheck } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import Head from "@/components/Head";
 
-function formatKindnessError(message: string) {
+export function formatKindnessError(message: string) {
   if (message.includes("Unexpected token") || message.includes("The page could not be found")) {
     return "The Kindness Wall is temporarily unavailable. Please try again shortly.";
   }
