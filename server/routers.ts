@@ -9,7 +9,7 @@ import { clearModeratorSession, createModeratorSession } from "./_core/moderator
 import { ENV } from "./_core/env.ts";
 
 const kindnessInput = z.object({
-  message: z.string().trim().min(3).max(180),
+  message: z.string().trim().min(3).max(400),
   displayName: z.string().trim().max(40).nullable().optional(),
   location: z.string().trim().max(60).nullable().optional(),
 });

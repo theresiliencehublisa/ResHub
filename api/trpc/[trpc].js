@@ -369,7 +369,7 @@ async function isModeratorRequest(req) {
 
 // server/routers.ts
 var kindnessInput = z2.object({
-  message: z2.string().trim().min(3).max(180),
+  message: z2.string().trim().min(3).max(400),
   displayName: z2.string().trim().max(40).nullable().optional(),
   location: z2.string().trim().max(60).nullable().optional()
 });
