@@ -1,11 +1,13 @@
 import type { CreateExpressContextOptions } from "@trpc/server/adapters/express";
 import type { User } from "../../drizzle/schema.ts";
 import { sdk } from "./sdk.ts";
+import { isModeratorRequest } from "./moderator.ts";
 
 export type TrpcContext = {
   req: CreateExpressContextOptions["req"];
   res: CreateExpressContextOptions["res"];
   user: User | null;
+  moderatorAuthenticated: boolean;
 };
 
 export async function createContext(
@@ -24,5 +26,6 @@ export async function createContext(
     req: opts.req,
     res: opts.res,
     user,
+    moderatorAuthenticated: await isModeratorRequest(opts.req),
   };
 }

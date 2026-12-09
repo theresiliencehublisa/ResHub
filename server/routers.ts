@@ -1,10 +1,12 @@
 import { COOKIE_NAME } from "../shared/const.ts";
 import { getSessionCookieOptions } from "./_core/cookies.ts";
 import { systemRouter } from "./_core/systemRouter.ts";
-import { adminProcedure, publicProcedure, router } from "./_core/trpc.ts";
+import { moderatorProcedure, publicProcedure, router } from "./_core/trpc.ts";
 import { createKindnessMessage, listApprovedKindnessMessages, listPendingKindnessMessages, setKindnessMessageStatus } from "./db.ts";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import { clearModeratorSession, createModeratorSession } from "./_core/moderator.ts";
+import { ENV } from "./_core/env.ts";
 
 const kindnessInput = z.object({
   message: z.string().trim().min(3).max(180),
@@ -33,6 +35,20 @@ export const appRouter = router({
       } as const;
     }),
   }),
+  moderator: router({
+    me: publicProcedure.query(({ ctx }) => ({ authenticated: ctx.moderatorAuthenticated })),
+    login: publicProcedure.input(z.object({ password: z.string().min(1).max(200) })).mutation(async ({ ctx, input }) => {
+      if (!ENV.moderatorPassword || input.password !== ENV.moderatorPassword) {
+        throw new TRPCError({ code: "UNAUTHORIZED", message: "Incorrect moderator password" });
+      }
+      await createModeratorSession(ctx.res);
+      return { authenticated: true as const };
+    }),
+    logout: publicProcedure.mutation(({ ctx }) => {
+      clearModeratorSession(ctx.res);
+      return { authenticated: false as const };
+    }),
+  }),
   kindness: router({
     approved: publicProcedure.query(async () => listApprovedKindnessMessages(24)),
     submit: publicProcedure.input(kindnessInput).mutation(async ({ ctx, input }) => {
@@ -49,8 +65,8 @@ export const appRouter = router({
       await createKindnessMessage({ message: input.message, displayName: input.displayName || null, location: input.location || null, status: "pending" });
       return { status: "pending" as const };
     }),
-    pending: adminProcedure.query(async () => listPendingKindnessMessages()),
-    moderate: adminProcedure.input(z.object({ id: z.number().int().positive(), status: z.enum(["approved", "rejected"]) })).mutation(async ({ input }) => {
+    pending: moderatorProcedure.query(async () => listPendingKindnessMessages()),
+    moderate: moderatorProcedure.input(z.object({ id: z.number().int().positive(), status: z.enum(["approved", "rejected"]) })).mutation(async ({ input }) => {
       await setKindnessMessageStatus(input.id, input.status);
       return { success: true as const };
     }),

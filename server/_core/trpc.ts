@@ -43,3 +43,15 @@ export const adminProcedure = t.procedure.use(
     });
   }),
 );
+
+export const moderatorProcedure = t.procedure.use(
+  t.middleware(async opts => {
+    const { ctx, next } = opts;
+
+    if (!ctx.moderatorAuthenticated) {
+      throw new TRPCError({ code: "UNAUTHORIZED", message: "Moderator sign-in required" });
+    }
+
+    return next({ ctx });
+  }),
+);
