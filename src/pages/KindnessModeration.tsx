@@ -5,6 +5,7 @@ import { trpc } from "@/lib/trpc";
 export default function KindnessModeration() {
   const utils = trpc.useUtils();
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [notice, setNotice] = useState("");
   const session = trpc.moderator.me.useQuery(undefined, { retry: false });
   const pending = trpc.kindness.pending.useQuery(undefined, {
@@ -52,8 +53,8 @@ export default function KindnessModeration() {
             <h2>Private moderator sign-in</h2>
             <p>Enter the password for the Kindness Wall review page.</p>
             <label htmlFor="moderator-password">Moderator password</label>
-            <input id="moderator-password" type="password" value={password} onChange={event => setPassword(event.target.value)} autoComplete="current-password" required />
-            <button type="submit" disabled={login.isPending || !password}>{login.isPending ? "Signing in…" : "Open review queue"}</button>
+            <div className="moderation-password-row"><input id="moderator-password" type={showPassword ? "text" : "password"} value={password} onChange={event => { setPassword(event.target.value); setNotice(""); }} autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} required /><button type="button" className="moderation-show-password" onClick={() => setShowPassword(current => !current)} aria-pressed={showPassword}>{showPassword ? "Hide" : "Show"}</button></div>
+            <button className="moderation-submit" type="submit" disabled={login.isPending || !password}>{login.isPending ? "Signing in…" : "Open review queue"}</button>
           </form>
         )}
         {session.data?.authenticated && (
