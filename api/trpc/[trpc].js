@@ -1,4 +1,4 @@
-// api/trpc/[trpc].ts
+// ../ResHub-github-trpc-entry.ts
 import { createHTTPHandler } from "@trpc/server/adapters/standalone";
 
 // shared/const.ts
@@ -49,6 +49,7 @@ import { TRPCError } from "@trpc/server";
 var ENV = {
   appId: process.env.VITE_APP_ID ?? "",
   cookieSecret: process.env.JWT_SECRET ?? "",
+  moderatorPassword: process.env.MODERATOR_PASSWORD ?? "",
   databaseUrl: process.env.DATABASE_URL ?? "",
   oAuthServerUrl: process.env.OAUTH_SERVER_URL ?? "",
   ownerOpenId: process.env.OWNER_OPEN_ID ?? "",
@@ -171,6 +172,15 @@ var adminProcedure = t.procedure.use(
         user: ctx.user
       }
     });
+  })
+);
+var moderatorProcedure = t.procedure.use(
+  t.middleware(async (opts) => {
+    const { ctx, next } = opts;
+    if (!ctx.moderatorAuthenticated) {
+      throw new TRPCError2({ code: "UNAUTHORIZED", message: "Moderator sign-in required" });
+    }
+    return next({ ctx });
   })
 );
 
@@ -327,6 +337,37 @@ async function setKindnessMessageStatus(id, status) {
 // server/routers.ts
 import { TRPCError as TRPCError3 } from "@trpc/server";
 import { z as z2 } from "zod";
+
+// server/_core/moderator.ts
+import cookie from "cookie";
+import { SignJWT, jwtVerify } from "jose";
+var MODERATOR_COOKIE = "kindness_moderator";
+var SESSION_TTL_SECONDS = 60 * 60 * 24 * 14;
+function sessionCookie(value, maxAge) {
+  return `${MODERATOR_COOKIE}=${encodeURIComponent(value)}; Max-Age=${maxAge}; Path=/; HttpOnly; Secure; SameSite=Lax`;
+}
+function secretKey() {
+  return new TextEncoder().encode(ENV.moderatorPassword || ENV.cookieSecret);
+}
+async function createModeratorSession(res) {
+  const token = await new SignJWT({ moderator: true }).setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime(`${SESSION_TTL_SECONDS}s`).sign(secretKey());
+  res.setHeader("Set-Cookie", sessionCookie(token, SESSION_TTL_SECONDS));
+}
+function clearModeratorSession(res) {
+  res.setHeader("Set-Cookie", sessionCookie("", 0));
+}
+async function isModeratorRequest(req) {
+  const token = cookie.parse(req.headers.cookie || "")[MODERATOR_COOKIE];
+  if (!token || !ENV.moderatorPassword) return false;
+  try {
+    const { payload } = await jwtVerify(token, secretKey());
+    return payload.moderator === true;
+  } catch {
+    return false;
+  }
+}
+
+// server/routers.ts
 var kindnessInput = z2.object({
   message: z2.string().trim().min(3).max(180),
   displayName: z2.string().trim().max(40).nullable().optional(),
@@ -351,6 +392,20 @@ var appRouter = router({
       };
     })
   }),
+  moderator: router({
+    me: publicProcedure.query(({ ctx }) => ({ authenticated: ctx.moderatorAuthenticated })),
+    login: publicProcedure.input(z2.object({ password: z2.string().min(1).max(200) })).mutation(async ({ ctx, input }) => {
+      if (!ENV.moderatorPassword || input.password !== ENV.moderatorPassword) {
+        throw new TRPCError3({ code: "UNAUTHORIZED", message: "Incorrect moderator password" });
+      }
+      await createModeratorSession(ctx.res);
+      return { authenticated: true };
+    }),
+    logout: publicProcedure.mutation(({ ctx }) => {
+      clearModeratorSession(ctx.res);
+      return { authenticated: false };
+    })
+  }),
   kindness: router({
     approved: publicProcedure.query(async () => listApprovedKindnessMessages(24)),
     submit: publicProcedure.input(kindnessInput).mutation(async ({ ctx, input }) => {
@@ -367,8 +422,8 @@ var appRouter = router({
       await createKindnessMessage({ message: input.message, displayName: input.displayName || null, location: input.location || null, status: "pending" });
       return { status: "pending" };
     }),
-    pending: adminProcedure.query(async () => listPendingKindnessMessages()),
-    moderate: adminProcedure.input(z2.object({ id: z2.number().int().positive(), status: z2.enum(["approved", "rejected"]) })).mutation(async ({ input }) => {
+    pending: moderatorProcedure.query(async () => listPendingKindnessMessages()),
+    moderate: moderatorProcedure.input(z2.object({ id: z2.number().int().positive(), status: z2.enum(["approved", "rejected"]) })).mutation(async ({ input }) => {
       await setKindnessMessageStatus(input.id, input.status);
       return { success: true };
     })
@@ -388,7 +443,7 @@ var ForbiddenError = (msg) => new HttpError(403, msg);
 // server/_core/sdk.ts
 import axios from "axios";
 import { parse as parseCookieHeader } from "cookie";
-import { SignJWT, jwtVerify } from "jose";
+import { SignJWT as SignJWT2, jwtVerify as jwtVerify2 } from "jose";
 var isNonEmptyString2 = (value) => typeof value === "string" && value.length > 0;
 var EXCHANGE_TOKEN_PATH = `/webdev.v1.WebDevAuthPublicService/ExchangeToken`;
 var GET_USER_INFO_PATH = `/webdev.v1.WebDevAuthPublicService/GetUserInfo`;
@@ -512,12 +567,12 @@ var SDKServer = class {
     const issuedAt = Date.now();
     const expiresInMs = options.expiresInMs ?? ONE_YEAR_MS;
     const expirationSeconds = Math.floor((issuedAt + expiresInMs) / 1e3);
-    const secretKey = this.getSessionSecret();
-    return new SignJWT({
+    const secretKey2 = this.getSessionSecret();
+    return new SignJWT2({
       openId: payload.openId,
       appId: payload.appId,
       name: payload.name
-    }).setProtectedHeader({ alg: "HS256", typ: "JWT" }).setExpirationTime(expirationSeconds).sign(secretKey);
+    }).setProtectedHeader({ alg: "HS256", typ: "JWT" }).setExpirationTime(expirationSeconds).sign(secretKey2);
   }
   async verifySession(cookieValue) {
     if (!cookieValue) {
@@ -525,8 +580,8 @@ var SDKServer = class {
       return null;
     }
     try {
-      const secretKey = this.getSessionSecret();
-      const { payload } = await jwtVerify(cookieValue, secretKey, {
+      const secretKey2 = this.getSessionSecret();
+      const { payload } = await jwtVerify2(cookieValue, secretKey2, {
         algorithms: ["HS256"]
       });
       const { openId, appId, name } = payload;
@@ -643,11 +698,12 @@ async function createContext(opts) {
   return {
     req: opts.req,
     res: opts.res,
-    user
+    user,
+    moderatorAuthenticated: await isModeratorRequest(opts.req)
   };
 }
 
-// api/trpc/[trpc].ts
+// ../ResHub-github-trpc-entry.ts
 var trpcHandler = createHTTPHandler({
   router: appRouter,
   createContext,
@@ -660,6 +716,7 @@ function handler(req, res) {
   }
   return trpcHandler(req, res);
 }
+var ResHub_github_trpc_entry_default = handler;
 export {
-  handler as default
+  ResHub_github_trpc_entry_default as default
 };
