@@ -51,6 +51,14 @@ const faqs: FAQ[] = [
   ],
 ];
 
+const appLanguages = [
+  ["en", "English"], ["zh-CN", "中文（普通话）"], ["ar", "العربية"], ["vi", "Tiếng Việt"], ["zh-HK", "廣東話"],
+  ["pa", "ਪੰਜਾਬੀ"], ["el", "Ελληνικά"], ["it", "Italiano"], ["hi", "हिन्दी"], ["es", "Español"],
+  ["es-AR", "Español argentino"], ["es-UY", "Español uruguayo"], ["ne", "नेपाली"], ["tl", "Tagalog"], ["ko", "한국어"],
+  ["ur", "اردو"], ["ta", "தமிழ்"], ["fil", "Filipino"], ["si", "සිංහල"], ["gu", "ગુજરાતી"],
+  ["ml", "മലയാളം"], ["id", "Bahasa Indonesia"], ["fa", "فارسی / دری"], ["fr", "Français"], ["de", "Deutsch"], ["bn", "বাংলা"], ["pt", "Português"],
+] as const;
+
 function jump(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -97,9 +105,17 @@ function LocalVideo({
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [language, setLanguage] = useState(() =>
+    typeof window === "undefined" ? "en" : window.localStorage.getItem("resilience-hub-language") || "en",
+  );
   const navigate = (id: string) => {
     setMenuOpen(false);
     window.setTimeout(() => jump(id), 40);
+  };
+  const changeLanguage = (value: string) => {
+    setLanguage(value);
+    window.localStorage.setItem("resilience-hub-language", value);
+    document.documentElement.lang = value;
   };
 
   return (
@@ -121,14 +137,15 @@ export default function Home() {
           <a href="/kindness" className="new-nav-kindness">Kindness Wall</a>
           <button onClick={() => navigate("support")}>Get in touch</button>
         </nav>
-        <button
-          className="new-menu-button"
+          <button
+            className="new-menu-button"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           aria-expanded={menuOpen}
         >
           {menuOpen ? <X /> : <Menu />}
         </button>
+        <label className="new-language-picker"><span>Language</span><select aria-label="Choose your language" value={language} onChange={event => changeLanguage(event.target.value)}>{appLanguages.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
       </header>
 
       {menuOpen && (
